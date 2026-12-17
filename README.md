@@ -47,9 +47,10 @@ Elle doit être servie en **HTTPS** pour être installable et marcher hors conne
 
 **Option 2 – GitHub Pages (mise à jour automatique)**
 1. Mets ce dossier dans un dépôt GitHub (branche `main`).
-2. Dans le dépôt : *Settings → Pages → Source : GitHub Actions*.
-3. À chaque envoi (`git push`), le fichier `.github/workflows/deploy.yml` lance les tests, construit et publie l’appli
-   à l’adresse `https://<ton-pseudo>.github.io/<nom-du-depot>/`.
+2. À chaque envoi (`git push`), le fichier `.github/workflows/deploy.yml` lance les tests, construit l’appli
+   et la publie sur la branche `gh-pages`.
+3. Si le site n’apparaît pas : *Settings → Pages → Source : Deploy from a branch → gh-pages*.
+   Adresse : `https://<ton-pseudo>.github.io/<nom-du-depot>/` (ici https://furieux888.github.io/elan/).
 
 **Option 3 – Vercel**
 Importe le dépôt sur https://vercel.com/new : Vite est détecté tout seul (commande `npm run build`, dossier `dist`).
