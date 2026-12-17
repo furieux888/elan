@@ -116,3 +116,45 @@ export async function deleteLog(id: string) {
   await (await getDB()).delete('logs', id)
   notify()
 }
+
+// ── Sauvegarde complète ──
+
+/** Données en cours (séance, chronos) : non exportées. */
+const TRANSIENT_KEYS = ['active', 'stopwatch', 'interval']
+
+export interface Backup {
+  app: 'elan'
+  version: 1
+  exportedAt: number
+  kv: Record<string, unknown>
+  templates: WorkoutTemplate[]
+  logs: WorkoutLog[]
+}
+
+export async function dumpAll(): Promise<Backup> {
+  const db = await getDB()
+  const keys = (await db.getAllKeys('kv')).filter((k) => !TRANSIENT_KEYS.includes(k))
+  const kv: Record<string, unknown> = {}
+  for (const k of keys) kv[k] = await db.get('kv', k)
+  return { app: 'elan', version: 1, exportedAt: Date.now(), kv, templates: await db.getAll('templates'), logs: await db.getAll('logs') }
+}
+
+/** Remplace toutes les données par celles de la sauvegarde. */
+export async function restoreAll(b: Backup) {
+  const db = await getDB()
+  const tx = db.transaction(['kv', 'templates', 'logs'], 'readwrite')
+  await Promise.all([tx.objectStore('kv').clear(), tx.objectStore('templates').clear(), tx.objectStore('logs').clear()])
+  for (const [k, v] of Object.entries(b.kv)) await tx.objectStore('kv').put(v, k)
+  for (const t of b.templates) await tx.objectStore('templates').put(t)
+  for (const l of b.logs) await tx.objectStore('logs').put(l)
+  await tx.done
+  notify()
+}
+
+export async function clearAll() {
+  const db = await getDB()
+  const tx = db.transaction(['kv', 'templates', 'logs'], 'readwrite')
+  await Promise.all([tx.objectStore('kv').clear(), tx.objectStore('templates').clear(), tx.objectStore('logs').clear()])
+  await tx.done
+  notify()
+}

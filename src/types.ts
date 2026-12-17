@@ -58,7 +58,8 @@ export interface Profile {
 }
 
 export interface Settings {
-  theme: 'dark' | 'light'
+  /** 'system' : suit le réglage du téléphone */
+  theme: 'dark' | 'light' | 'system'
   unit: 'kg' | 'lb'
   sound: boolean
   vibration: boolean

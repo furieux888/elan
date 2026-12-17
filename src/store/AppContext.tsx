@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { DEFAULT_SETTINGS, getProfile, getProgram, getSettings, saveSettings } from '../lib/db'
 import { useDb } from '../lib/hooks'
 import type { Profile, Program, Settings } from '../types'
@@ -18,16 +18,37 @@ const loadAll = async () => {
   return { profile, settings, program }
 }
 
+function usePrefersDark(): boolean {
+  const query = '(prefers-color-scheme: dark)'
+  const [dark, setDark] = useState(() => window.matchMedia?.(query).matches ?? true)
+  useEffect(() => {
+    const mq = window.matchMedia?.(query)
+    if (!mq) return
+    const on = () => setDark(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return dark
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const data = useDb(loadAll)
   const settings = data?.settings ?? DEFAULT_SETTINGS
 
+  const prefersDark = usePrefersDark()
+  const resolved = settings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : settings.theme
+
   useEffect(() => {
     const root = document.documentElement
-    root.classList.toggle('dark', settings.theme === 'dark')
-    root.style.colorScheme = settings.theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'dark' ? '#0D0E12' : '#F6F5F2')
-  }, [settings.theme])
+    root.classList.toggle('dark', resolved === 'dark')
+    root.style.colorScheme = resolved
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#0D0E12' : '#F6F5F2')
+    try {
+      localStorage.setItem('elan-theme', resolved) // lu au démarrage pour éviter un flash de la mauvaise couleur
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [resolved])
 
   const value = useMemo<AppState>(
     () => ({

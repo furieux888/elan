@@ -13,6 +13,7 @@ import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/ProfilePage'
 import { Progress } from './pages/Progress'
 import { Rewards } from './pages/Rewards'
+import { SettingsPage } from './pages/SettingsPage'
 import { Sessions } from './pages/Sessions'
 import { TemplateDetail } from './pages/TemplateDetail'
 import { TemplateEditor } from './pages/TemplateEditor'
@@ -96,6 +97,7 @@ function AppRoutes() {
         <Route path="historique/:id" element={<LogDetail />} />
         <Route path="profil" element={<ProfilePage />} />
         <Route path="recompenses" element={<Rewards />} />
+        <Route path="reglages" element={<SettingsPage />} />
         <Route path="defis/:id" element={<ChallengePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,8 +1,8 @@
-import { ChevronRight, Pencil, RefreshCw, WifiOff } from 'lucide-react'
+import { ChevronRight, Pencil, RefreshCw, Settings as SettingsIcon, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LevelBar, useMotivation } from '../components/rewards'
-import { Button, Card, Dialog, PageHeader, SafetyNote } from '../components/ui'
+import { Button, Card, Dialog, IconButton, PageHeader, SafetyNote } from '../components/ui'
 import { BADGES } from '../lib/motivation'
 import { replaceProgram } from '../lib/db'
 import { generateProgram } from '../lib/generator'
@@ -20,7 +20,14 @@ export function ProfilePage() {
 
   return (
     <div>
-      <PageHeader title="Profil" />
+      <PageHeader
+        title="Profil"
+        right={
+          <IconButton label="Réglages" onClick={() => nav('/reglages')}>
+            <SettingsIcon />
+          </IconButton>
+        }
+      />
       <div className="stagger space-y-4 px-4">
         <Card className="flex items-center gap-4">
           <div className="bg-energy flex size-16 shrink-0 items-center justify-center rounded-full text-3xl font-black text-on-primary">
@@ -73,6 +80,17 @@ export function ProfilePage() {
             <RefreshCw className="size-5" /> Régénérer mon programme
           </Button>
           {done && <p className="mt-2 text-center text-sm font-semibold text-success">Programme régénéré ✓</p>}
+        </Card>
+
+        <Card onClick={() => nav('/reglages')} className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2">
+            <SettingsIcon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">Réglages</span>
+            <span className="block text-sm text-muted">Thème, unités, sons, sauvegarde des données</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted" />
         </Card>
 
         <SafetyNote />
