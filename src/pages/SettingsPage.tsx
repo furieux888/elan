@@ -1,9 +1,10 @@
-import { Download, Monitor, Moon, Sun, Trash2, Upload, Volume2 } from 'lucide-react'
+import { Download, Monitor, Moon, RefreshCw, Sun, Trash2, Upload, Volume2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, cx, Dialog, PageHeader } from '../components/ui'
 import { backupFileName, downloadJson, parseBackup } from '../lib/backup'
 import { clearAll, dumpAll, restoreAll, type Backup } from '../lib/db'
+import { BUILD_DATE, checkForUpdate } from '../lib/pwa'
 import { signal, unlockAudio } from '../lib/sound'
 import { fmtDate } from '../lib/util'
 import { useApp } from '../store/AppContext'
@@ -61,6 +62,25 @@ export function SettingsPage() {
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [reset, setReset] = useState(false)
+  const [update, setUpdate] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
+  const lookForUpdate = async () => {
+    setChecking(true)
+    setUpdate(null)
+    try {
+      const r = await checkForUpdate()
+      setUpdate(
+        r === 'found'
+          ? 'Nouvelle version trouvée : l’appli va redémarrer dans un instant…'
+          : r === 'none'
+            ? 'Tu as la dernière version ✓'
+            : 'Impossible de vérifier pour l’instant (pas de connexion ?).',
+      )
+    } catch {
+      setUpdate('Impossible de vérifier pour l’instant (pas de connexion ?).')
+    }
+    setChecking(false)
+  }
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator
   const set = (patch: Partial<Settings>) => {
     setMessage(null)
@@ -173,6 +193,22 @@ export function SettingsPage() {
           {error && (
             <p className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400" role="alert">
               {error}
+            </p>
+          )}
+        </Card>
+
+        <Card>
+          <h2 className="mb-1 text-lg font-extrabold">Application</h2>
+          <p className="mb-3 text-sm text-muted">
+            Version du {fmtDate(Date.parse(BUILD_DATE), { day: 'numeric', month: 'long', year: 'numeric' })} à {new Date(BUILD_DATE).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.
+            Les mises à jour s’installent toutes seules quand tu ouvres l’appli avec une connexion.
+          </p>
+          <Button variant="secondary" block onClick={lookForUpdate} disabled={checking}>
+            <RefreshCw className={cx('size-5', checking && 'animate-spin')} /> {checking ? 'Recherche…' : 'Rechercher une mise à jour'}
+          </Button>
+          {update && (
+            <p className="mt-3 text-sm font-semibold" role="status">
+              {update}
             </p>
           )}
         </Card>

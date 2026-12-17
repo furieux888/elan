@@ -6,11 +6,15 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   // Chemins relatifs : l'appli marche aussi dans un sous-dossier (GitHub Pages…)
   base: './',
+  // Date de construction, affichée dans les réglages
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // On enregistre le service worker nous-mêmes (src/lib/pwa.ts) pour vérifier les mises à jour régulièrement
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Élan – Coach sportif',
@@ -34,6 +38,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
+        // Une nouvelle version prend la main tout de suite (sinon elle attend que l'appli soit complètement fermée)
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],
