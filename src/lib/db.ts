@@ -1,0 +1,110 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import type { ActiveSession, Profile, Program, Settings, WorkoutLog, WorkoutTemplate } from '../types'
+
+interface ElanDB extends DBSchema {
+  kv: { key: string; value: unknown }
+  templates: { key: string; value: WorkoutTemplate }
+  logs: { key: string; value: WorkoutLog; indexes: { startedAt: number } }
+}
+
+let dbPromise: Promise<IDBPDatabase<ElanDB>> | null = null
+
+export function getDB(): Promise<IDBPDatabase<ElanDB>> {
+  dbPromise ??= openDB<ElanDB>('elan', 1, {
+    upgrade(db) {
+      db.createObjectStore('kv')
+      db.createObjectStore('templates', { keyPath: 'id' })
+      const logs = db.createObjectStore('logs', { keyPath: 'id' })
+      logs.createIndex('startedAt', 'startedAt')
+    },
+  })
+  return dbPromise
+}
+
+// ── Notification des changements (pour rafraîchir l'interface) ──
+const listeners = new Set<() => void>()
+export function subscribe(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+function notify() {
+  listeners.forEach((fn) => fn())
+}
+
+// ── Clé / valeur ──
+async function kvGet<T>(key: string): Promise<T | undefined> {
+  return (await (await getDB()).get('kv', key)) as T | undefined
+}
+async function kvSet(key: string, value: unknown, silent = false) {
+  await (await getDB()).put('kv', value, key)
+  if (!silent) notify()
+}
+async function kvDelete(key: string) {
+  await (await getDB()).delete('kv', key)
+  notify()
+}
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', unit: 'kg', sound: true, vibration: true }
+
+export const getProfile = () => kvGet<Profile>('profile')
+export const saveProfile = (p: Profile) => kvSet('profile', p)
+
+export async function getSettings(): Promise<Settings> {
+  return { ...DEFAULT_SETTINGS, ...((await kvGet<Partial<Settings>>('settings')) ?? {}) }
+}
+export const saveSettings = (s: Settings) => kvSet('settings', s)
+
+export const getProgram = () => kvGet<Program>('program')
+export const saveProgram = (p: Program) => kvSet('program', p)
+
+export const getActive = () => kvGet<ActiveSession>('active')
+/** Sauvegarde silencieuse : appelée à chaque action pendant une séance. */
+export const saveActive = (s: ActiveSession) => kvSet('active', s, true)
+export const clearActive = () => kvDelete('active')
+
+// ── Séances (modèles) ──
+export async function listTemplates(): Promise<WorkoutTemplate[]> {
+  const all = await (await getDB()).getAll('templates')
+  return all.sort((a, b) => a.createdAt - b.createdAt)
+}
+export async function getTemplate(id: string) {
+  return (await getDB()).get('templates', id)
+}
+export async function saveTemplate(t: WorkoutTemplate) {
+  await (await getDB()).put('templates', t)
+  notify()
+}
+export async function deleteTemplate(id: string) {
+  await (await getDB()).delete('templates', id)
+  notify()
+}
+
+/** Remplace le programme et ses séances générées (les séances perso sont conservées). */
+export async function replaceProgram(program: Program, templates: WorkoutTemplate[]) {
+  const db = await getDB()
+  const tx = db.transaction(['templates', 'kv'], 'readwrite')
+  const store = tx.objectStore('templates')
+  const old = await store.getAll()
+  for (const t of old) if (t.source === 'program') await store.delete(t.id)
+  for (const t of templates) await store.put(t)
+  await tx.objectStore('kv').put(program, 'program')
+  await tx.done
+  notify()
+}
+
+// ── Historique ──
+export async function listLogs(): Promise<WorkoutLog[]> {
+  const all = await (await getDB()).getAllFromIndex('logs', 'startedAt')
+  return all.reverse()
+}
+export async function getLog(id: string) {
+  return (await getDB()).get('logs', id)
+}
+export async function saveLog(l: WorkoutLog) {
+  await (await getDB()).put('logs', l)
+  notify()
+}
+export async function deleteLog(id: string) {
+  await (await getDB()).delete('logs', id)
+  notify()
+}
