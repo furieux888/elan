@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Fichiers générés localement (aperçus, archive du site)
+apercu-*.png
+elan-site.zip
