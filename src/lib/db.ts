@@ -1,3 +1,4 @@
+import type { ChallengeState } from './motivation'
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { ActiveSession, Profile, Program, Settings, WorkoutLog, WorkoutTemplate } from '../types'
 
@@ -61,6 +62,8 @@ export const saveSettings = (s: Settings) => kvSet('settings', s)
 
 export const getProgram = () => kvGet<Program>('program')
 export const saveProgram = (p: Program) => kvSet('program', p)
+export const getChallenges = async () => (await kvGet<ChallengeState[]>('challenges')) ?? []
+export const saveChallenges = (list: ChallengeState[]) => kvSet('challenges', list)
 
 export const getActive = () => kvGet<ActiveSession>('active')
 /** Sauvegarde silencieuse : appelée à chaque action pendant une séance. */

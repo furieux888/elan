@@ -12,7 +12,7 @@ export interface ExerciseRecord {
   logId: string
 }
 
-function bestInLog(log: WorkoutLog, exerciseId: string): { kind: RecordKind; value: number } | null {
+export function bestInLog(log: WorkoutLog, exerciseId: string): { kind: RecordKind; value: number } | null {
   const e = getExercise(exerciseId)
   if (!e || e.category !== 'force') return null
   const sets = log.items.filter((i) => i.exerciseId === exerciseId && i.phase === 'main').flatMap((i) => i.sets.filter((s) => s.done))
@@ -113,4 +113,22 @@ export function weeklyBuckets(logs: WorkoutLog[], weeks = 8, today = new Date())
     buckets[idx].volume += l.volume
   }
   return buckets.map((b) => ({ ...b, minutes: Math.round(b.minutes) }))
+}
+
+/** Nombre de séances où au moins un record personnel a été battu. */
+export function recordsBrokenCount(logs: WorkoutLog[]): number {
+  const best = new Map<string, number>()
+  let n = 0
+  for (const log of [...logs].sort((a, b) => a.startedAt - b.startedAt)) {
+    let broke = false
+    for (const id of exerciseIds([log])) {
+      const b = bestInLog(log, id)
+      if (!b) continue
+      const cur = best.get(id)
+      if (cur !== undefined && b.value > cur) broke = true
+      if (cur === undefined || b.value > cur) best.set(id, b.value)
+    }
+    if (broke) n++
+  }
+  return n
 }

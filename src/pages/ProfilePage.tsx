@@ -1,7 +1,9 @@
-import { Pencil, RefreshCw, WifiOff } from 'lucide-react'
+import { ChevronRight, Pencil, RefreshCw, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LevelBar, useMotivation } from '../components/rewards'
 import { Button, Card, Dialog, PageHeader, SafetyNote } from '../components/ui'
+import { BADGES } from '../lib/motivation'
 import { replaceProgram } from '../lib/db'
 import { generateProgram } from '../lib/generator'
 import { EQUIPMENT, GOALS, LEVELS } from '../lib/labels'
@@ -13,6 +15,7 @@ export function ProfilePage() {
   const { profile } = useApp()
   const [regen, setRegen] = useState(false)
   const [done, setDone] = useState(false)
+  const m = useMotivation()
   if (!profile) return null
 
   return (
@@ -28,6 +31,18 @@ export function ProfilePage() {
             <div className="text-sm text-muted">Membre depuis le {fmtDate(profile.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}</div>
           </div>
         </Card>
+
+        {m && (
+          <Card onClick={() => nav('/recompenses')}>
+            <LevelBar level={m.level} compact />
+            <div className="mt-3 flex items-center justify-between text-sm font-bold">
+              <span>
+                Récompenses · {m.badges.size}/{BADGES.length} badges
+              </span>
+              <ChevronRight className="size-5 text-muted" />
+            </div>
+          </Card>
+        )}
 
         <Card>
           <h2 className="mb-3 text-lg font-extrabold">Mon profil sportif</h2>

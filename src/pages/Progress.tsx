@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BarChart, ChartCard, DataTable, LineChart } from '../components/charts'
 import { MonthCalendar } from '../components/MonthCalendar'
+import { useRecordFormat } from '../components/rewards'
 import { Button, Chip, cx, EmptyState, PageHeader, Stat } from '../components/ui'
 import { getExercise } from '../data/exercises'
 import { activityEmoji } from '../lib/cardio'
 import { listLogs } from '../lib/db'
 import { useDb } from '../lib/hooks'
-import { exerciseRecords, exerciseSeries, globalRecords, trackedExercises, weeklyBuckets, type RecordKind } from '../lib/records'
+import { exerciseRecords, exerciseSeries, globalRecords, trackedExercises, weeklyBuckets } from '../lib/records'
 import { dayKey, fmtDate, fmtDuration, fmtNumber, toDisplayWeight } from '../lib/util'
 import { useApp } from '../store/AppContext'
 import type { WorkoutLog } from '../types'
@@ -39,16 +40,6 @@ export function LogRow({ l, onClick }: { l: WorkoutLog; onClick: () => void }) {
       <ChevronRight className="size-5 shrink-0 text-muted" />
     </button>
   )
-}
-
-/** Valeur d'un record, dans l'unité choisie. */
-export function useRecordFormat() {
-  const { settings } = useApp()
-  return (kind: RecordKind, v: number) => {
-    if (kind === 'weight') return `${fmtNumber(toDisplayWeight(v, settings.unit))} ${settings.unit}`
-    if (kind === 'reps') return `${fmtNumber(v)} rép.`
-    return fmtDuration(v)
-  }
 }
 
 type Metric = 'sessions' | 'minutes' | 'volume'

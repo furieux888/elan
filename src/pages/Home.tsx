@@ -1,10 +1,12 @@
-import { CalendarCheck, Clock, Dumbbell, Play, RotateCcw } from 'lucide-react'
+import { CalendarCheck, ChevronRight, Clock, Dumbbell, Play, RotateCcw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, cx, SafetyNote, Tag } from '../components/ui'
+import { LevelBar, useMotivation } from '../components/rewards'
 import { useStartWorkout } from '../components/workout'
 import { getExercise } from '../data/exercises'
 import { getActive, listLogs, listTemplates } from '../lib/db'
 import { estimateSeconds } from '../lib/generator'
+import { activeChallenges, challengeDay, challengeTarget, dayStatus, getChallenge, targetLabel } from '../lib/motivation'
 import { useDb } from '../lib/hooks'
 import { MUSCLES, WEEKDAYS, WEEKDAYS_SHORT } from '../lib/labels'
 import { progress } from '../lib/session'
@@ -72,6 +74,7 @@ export function Home() {
   const { profile, program, settings } = useApp()
   const nav = useNavigate()
   const { start, dialog } = useStartWorkout()
+  const m = useMotivation()
   const data = useDb(async () => {
     const [logs, templates, active] = await Promise.all([listLogs(), listTemplates(), getActive()])
     return { logs, templates, active }
@@ -157,6 +160,33 @@ export function Home() {
           </>
         )}
 
+        {m &&
+          activeChallenges(m.challenges).map((c) => {
+            const def = getChallenge(c.id)
+            const day = challengeDay(c)
+            const st = dayStatus(c, day)
+            if (!def || st !== 'today') return null
+            return (
+              <button
+                key={c.id + c.startedAt}
+                type="button"
+                onClick={() => nav(`/defis/${c.id}`)}
+                className="flex w-full items-center gap-3 rounded-3xl border-2 border-dashed border-primary bg-surface p-4 text-left transition active:scale-[0.98]"
+              >
+                <span className="text-3xl" aria-hidden>
+                  {def.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold tracking-wider text-primary-ink uppercase">Défi du jour · jour {day}/30</span>
+                  <span className="block text-lg font-extrabold">
+                    {targetLabel(def, challengeTarget(def, day, c.level))}
+                  </span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-muted" />
+              </button>
+            )
+          })}
+
         <div className="grid grid-cols-2 gap-3">
           <Card>
             <div className="text-4xl">
@@ -175,6 +205,18 @@ export function Home() {
             <div className="text-sm font-semibold text-muted">séances cette semaine</div>
           </Card>
         </div>
+
+        {m && (
+          <Card onClick={() => nav('/recompenses')} className="text-left">
+            <LevelBar level={m.level} compact />
+            <div className="mt-3 flex items-center justify-between text-sm font-bold">
+              <span>
+                🏅 {m.badges.size} badge{m.badges.size > 1 ? 's' : ''} · 🎯 défis de 30 jours
+              </span>
+              <ChevronRight className="size-5 text-muted" />
+            </div>
+          </Card>
+        )}
 
         <Card>
           <div className="mb-3 flex items-center justify-between">

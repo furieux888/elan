@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Cardio } from './pages/Cardio'
+import { ChallengePage } from './pages/ChallengePage'
 import { Celebration } from './pages/Celebration'
 import { IntervalRunner } from './pages/IntervalRunner'
 import { ExerciseDetail } from './pages/ExerciseDetail'
@@ -11,6 +12,7 @@ import { LogDetail } from './pages/LogDetail'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/ProfilePage'
 import { Progress } from './pages/Progress'
+import { Rewards } from './pages/Rewards'
 import { Sessions } from './pages/Sessions'
 import { TemplateDetail } from './pages/TemplateDetail'
 import { TemplateEditor } from './pages/TemplateEditor'
@@ -93,6 +95,8 @@ function AppRoutes() {
         <Route path="progres" element={<Progress />} />
         <Route path="historique/:id" element={<LogDetail />} />
         <Route path="profil" element={<ProfilePage />} />
+        <Route path="recompenses" element={<Rewards />} />
+        <Route path="defis/:id" element={<ChallengePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
