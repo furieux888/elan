@@ -142,6 +142,7 @@ function pickForSlot(
   const style = bp.style
   const cats = categoriesFor(style, slot)
   const userRank = rank(profile.level)
+  const gym = profile.equipment.includes('machines')
   const pool = EXERCISES.filter(
     (e) =>
       cats.includes(e.category) &&
@@ -158,6 +159,9 @@ function pickForSlot(
       let score = e.muscles[0] === slot ? 10 : 4
       score -= Math.abs(rank(e.level) - userRank) * 2
       if (profile.goal === 'muscle' && isWeighted(e)) score += 3
+      // En salle : on profite du matériel (et des machines, faciles à prendre en main pour débuter)
+      if (gym && e.category === 'force' && e.equipment.length > 0) score += 2
+      if (gym && userRank === 0 && e.equipment.includes('machines')) score += 1
       if (style === 'mixed' && e.category === 'force' && e.mode === 'time') score += 1
       if (style === 'strength' && e.mode === 'reps') score += 1
       if (bp.prefer && e.muscles.includes(bp.prefer)) score += 4

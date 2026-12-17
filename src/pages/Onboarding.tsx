@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, cx, IconButton, SafetyNote } from '../components/ui'
 import { replaceProgram, saveProfile } from '../lib/db'
 import { generateProgram } from '../lib/generator'
-import { EQUIPMENT, GOALS, LEVELS, WEEKDAYS } from '../lib/labels'
+import { ALL_EQUIPMENT, EQUIPMENT, equipmentText, GOALS, isGym, LEVELS, WEEKDAYS } from '../lib/labels'
 import { DAY_PATTERNS } from '../lib/generator'
 import { useApp } from '../store/AppContext'
 import type { Equipment, Goal, Level, Profile } from '../types'
@@ -152,7 +152,7 @@ export function Onboarding({ edit }: { edit?: boolean }) {
         {step === 3 && (
           <>
             <h1 className="text-3xl font-extrabold">Ton matériel</h1>
-            <p className="mt-2 text-muted">Coche tout ce que tu as. Sans rien, on s’entraîne au poids du corps.</p>
+            <p className="mt-2 text-muted">Tu vas en salle ? Un seul appui suffit. Sinon, coche ce que tu as. Sans rien, on s’entraîne au poids du corps.</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -164,6 +164,21 @@ export function Onboarding({ edit }: { edit?: boolean }) {
                 )}
               >
                 <span className="text-2xl">🤸</span> Aucun : poids du corps
+              </button>
+              <button
+                type="button"
+                aria-pressed={isGym(equipment)}
+                onClick={() => setEquipment(isGym(equipment) ? [] : [...ALL_EQUIPMENT])}
+                className={cx(
+                  'col-span-2 flex min-h-16 items-center gap-3 rounded-2xl border-2 px-4 text-left font-bold transition active:scale-[0.98]',
+                  isGym(equipment) ? 'border-primary bg-primary/10' : 'border-transparent bg-surface',
+                )}
+              >
+                <span className="text-2xl">🏟️</span>
+                <span>
+                  <span className="block">Je vais en salle de sport</span>
+                  <span className="block text-sm font-semibold text-muted">Tout le matériel est à disposition</span>
+                </span>
               </button>
               {(Object.keys(EQUIPMENT) as Equipment[]).map((q) => (
                 <button
@@ -240,7 +255,7 @@ export function Onboarding({ edit }: { edit?: boolean }) {
               </p>
               <p>
                 <span className="text-muted">Matériel : </span>
-                <strong>{equipment.length ? equipment.map((q) => EQUIPMENT[q].label).join(', ') : 'Poids du corps'}</strong>
+                <strong>{equipmentText(equipment)}</strong>
               </p>
               <p>
                 <span className="text-muted">Rythme : </span>

@@ -57,3 +57,15 @@ export const PHASES: Record<Phase, { label: string; className: string }> = {
 
 export const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 export const WEEKDAYS_SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+
+export const ALL_EQUIPMENT = Object.keys(EQUIPMENT) as Equipment[]
+
+/** Tout le matériel coché = salle de sport. */
+export function isGym(list: Equipment[]): boolean {
+  return ALL_EQUIPMENT.every((q) => list.includes(q))
+}
+
+export function equipmentText(list: Equipment[]): string {
+  if (isGym(list)) return 'Salle de sport (tout le matériel)'
+  return list.length ? list.map((q) => EQUIPMENT[q].label).join(', ') : 'Poids du corps'
+}

@@ -6,7 +6,7 @@ import { Button, Card, Dialog, IconButton, PageHeader, SafetyNote } from '../com
 import { BADGES } from '../lib/motivation'
 import { replaceProgram } from '../lib/db'
 import { generateProgram } from '../lib/generator'
-import { EQUIPMENT, GOALS, LEVELS } from '../lib/labels'
+import { equipmentText, GOALS, LEVELS } from '../lib/labels'
 import { fmtDate } from '../lib/util'
 import { useApp } from '../store/AppContext'
 
@@ -70,7 +70,7 @@ export function ProfilePage() {
             </div>
             <div className="flex justify-between gap-3">
               <dt className="shrink-0 text-muted">Matériel</dt>
-              <dd className="text-right font-bold">{profile.equipment.length ? profile.equipment.map((q) => EQUIPMENT[q].label).join(', ') : 'Poids du corps'}</dd>
+              <dd className="text-right font-bold">{equipmentText(profile.equipment)}</dd>
             </div>
           </dl>
           <Button variant="secondary" block className="mt-4" onClick={() => nav('/profil/modifier')}>
