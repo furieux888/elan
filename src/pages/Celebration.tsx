@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Confetti } from '../components/Confetti'
 import { Button, cx, EmptyState, Stat } from '../components/ui'
+import { paceText } from '../lib/cardio'
 import { getLog, listLogs, saveLog } from '../lib/db'
 import { useDb } from '../lib/hooks'
 import { fmtDuration, fmtNumber, toDisplayWeight } from '../lib/util'
@@ -71,12 +72,24 @@ export function Celebration() {
             <p className="mt-3 text-sm text-muted">Écoute ton corps : prends un vrai jour de repos, dors bien, et allège la prochaine séance si besoin.</p>
           )}
         </div>
-        <div className="stagger mt-4 grid grid-cols-2 gap-3 text-left">
-          <Stat label="Durée" value={fmtDuration(log.durationSec)} />
-          <Stat label="Exercices" value={exercises} />
-          <Stat label="Séries" value={log.setsDone} />
-          <Stat label={`${settings.unit} soulevés`} value={fmtNumber(Math.round(toDisplayWeight(log.volume, settings.unit)))} />
-        </div>
+        {log.kind === 'cardio' ? (
+          <div className="stagger mt-4 grid grid-cols-2 gap-3 text-left">
+            <Stat label="Durée" value={fmtDuration(log.durationSec)} />
+            <Stat label="Distance" value={log.cardio?.distanceKm ? `${fmtNumber(log.cardio.distanceKm)} km` : '–'} />
+            {paceText(log.durationSec, log.cardio?.distanceKm) && (
+              <div className="col-span-2">
+                <Stat label="Allure moyenne" value={<span className="text-xl">{paceText(log.durationSec, log.cardio?.distanceKm)}</span>} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="stagger mt-4 grid grid-cols-2 gap-3 text-left">
+            <Stat label="Durée" value={fmtDuration(log.durationSec)} />
+            <Stat label="Exercices" value={exercises} />
+            <Stat label="Séries" value={log.setsDone} />
+            <Stat label={`${settings.unit} soulevés`} value={fmtNumber(Math.round(toDisplayWeight(log.volume, settings.unit)))} />
+          </div>
+        )}
 
       </div>
       <div className="pb-safe sticky bottom-0 space-y-2 bg-bg pt-4 pb-5">

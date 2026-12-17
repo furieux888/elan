@@ -38,7 +38,7 @@ export function Button({
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-2 font-bold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100',
+        'inline-flex items-center justify-center gap-2 font-bold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 [&>svg]:shrink-0',
         VARIANTS[variant],
         SIZES[size],
         block && 'w-full',
@@ -110,13 +110,25 @@ export function Tag({ children, className }: { children: ReactNode; className?: 
   return <span className={cx('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold', className ?? 'bg-surface-2 text-muted')}>{children}</span>
 }
 
-export function PageHeader({ title, back, right, subtitle }: { title: string; back?: boolean; right?: ReactNode; subtitle?: string }) {
+export function PageHeader({
+  title,
+  back,
+  right,
+  subtitle,
+  onBack,
+}: {
+  title: string
+  back?: boolean
+  right?: ReactNode
+  subtitle?: string
+  onBack?: () => void
+}) {
   const nav = useNavigate()
   return (
     <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-md">
       <div className="flex min-h-16 items-center gap-2 px-4 py-2">
         {back && (
-          <IconButton label="Retour" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))} className="-ml-1 bg-transparent">
+          <IconButton label="Retour" onClick={() => (onBack ? onBack() : window.history.length > 1 ? nav(-1) : nav('/'))} className="-ml-1 bg-transparent">
             <ChevronLeft className="size-7" />
           </IconButton>
         )}
@@ -360,6 +372,53 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
       <div className="text-2xl font-black tabular-nums">{value}</div>
       <div className="text-xs font-semibold text-muted">{label}</div>
       {sub && <div className="text-xs text-muted">{sub}</div>}
+    </div>
+  )
+}
+
+/** Petit sélecteur numérique pour les formulaires. */
+export function MiniStepper({
+  label,
+  value,
+  onChange,
+  step = 1,
+  min = 0,
+  max = 999,
+  suffix,
+}: {
+  label: string
+  value: number
+  onChange: (v: number) => void
+  step?: number
+  min?: number
+  max?: number
+  suffix?: string
+}) {
+  const clamp = (v: number) => Math.min(max, Math.max(min, v))
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="mb-1 truncate text-center text-xs font-semibold text-muted">
+        {label}
+        {suffix && ` (${suffix})`}
+      </div>
+      <div className="flex items-center rounded-xl bg-surface-2">
+        <button type="button" aria-label={`Moins (${label})`} onClick={() => onChange(clamp(value - step))} className="flex h-11 w-9 shrink-0 items-center justify-center active:scale-90">
+          <Minus className="size-4" strokeWidth={3} />
+        </button>
+        <input
+          aria-label={label}
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => {
+            const n = parseInt(e.target.value.replace(/\D/g, ''), 10)
+            onChange(Number.isNaN(n) ? min : clamp(n))
+          }}
+          className="w-full min-w-0 bg-transparent px-0 text-center text-lg font-black tabular-nums outline-none"
+        />
+        <button type="button" aria-label={`Plus (${label})`} onClick={() => onChange(clamp(value + step))} className="flex h-11 w-9 shrink-0 items-center justify-center active:scale-90">
+          <Plus className="size-4" strokeWidth={3} />
+        </button>
+      </div>
     </div>
   )
 }

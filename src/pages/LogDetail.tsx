@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { cx, Dialog, EmptyState, IconButton, PageHeader, Stat, Tag } from '../components/ui'
 import { ExerciseIcon } from '../components/workout'
 import { getExercise } from '../data/exercises'
+import { paceText } from '../lib/cardio'
 import { deleteLog, getLog } from '../lib/db'
 import { useDb } from '../lib/hooks'
 import { PHASES } from '../lib/labels'
@@ -44,14 +45,21 @@ export function LogDetail() {
       <div className="animate-fade-up space-y-5 px-4">
         <div className="grid grid-cols-2 gap-3">
           <Stat label="Durée" value={fmtDuration(log.durationSec)} />
-          <Stat label="Séries" value={log.setsDone} />
-          <Stat label={`${settings.unit} soulevés`} value={fmtNumber(Math.round(toDisplayWeight(log.volume, settings.unit)))} />
+          {log.kind === 'cardio' ? (
+            <Stat label="Distance" value={log.cardio?.distanceKm ? `${fmtNumber(log.cardio.distanceKm)} km` : '–'} />
+          ) : (
+            <>
+              <Stat label="Séries" value={log.setsDone} />
+              <Stat label={`${settings.unit} soulevés`} value={fmtNumber(Math.round(toDisplayWeight(log.volume, settings.unit)))} />
+            </>
+          )}
           <Stat label="Ressenti" value={feeling ? `${feeling.emoji}` : '–'} sub={feeling?.label} />
         </div>
         {log.cardio && (
           <div className="rounded-3xl bg-surface p-4">
             <div className="font-extrabold">{log.cardio.activity}</div>
             {log.cardio.distanceKm ? <div className="text-muted">{fmtNumber(log.cardio.distanceKm)} km</div> : null}
+            {paceText(log.durationSec, log.cardio.distanceKm) && <div className="text-muted">Allure : {paceText(log.durationSec, log.cardio.distanceKm)}</div>}
           </div>
         )}
         {items.length > 0 && (

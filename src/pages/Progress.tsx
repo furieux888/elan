@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, EmptyState, PageHeader, Stat } from '../components/ui'
+import { activityEmoji } from '../lib/cardio'
 import { listLogs } from '../lib/db'
 import { useDb } from '../lib/hooks'
 import { fmtDate, fmtDuration, fmtNumber, toDisplayWeight } from '../lib/util'
@@ -19,7 +20,7 @@ export function LogRow({ l, onClick }: { l: WorkoutLog; onClick: () => void }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate font-extrabold">
-          {l.kind === 'cardio' ? '🏃 ' : ''}
+          {l.kind === 'cardio' ? `${activityEmoji(l.cardio?.activity ?? l.name)} ` : ''}
           {l.name}
         </div>
         <div className="text-sm text-muted">

@@ -44,6 +44,11 @@ async function kvDelete(key: string) {
   notify()
 }
 
+/** Accès générique aux petites données (chronomètre cardio, défis…). */
+export const getValue = kvGet
+export const setValue = (key: string, value: unknown) => kvSet(key, value)
+export const deleteValue = kvDelete
+
 export const DEFAULT_SETTINGS: Settings = { theme: 'dark', unit: 'kg', sound: true, vibration: true }
 
 export const getProfile = () => kvGet<Profile>('profile')

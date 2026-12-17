@@ -25,7 +25,7 @@ import {
   workSeconds,
 } from '../lib/session'
 import { signal, unlockAudio } from '../lib/sound'
-import { fmtClock, fmtDuration, fromDisplayWeight, toDisplayWeight } from '../lib/util'
+import { fmtClock, fmtDuration, fromDisplayWeight, plural, toDisplayWeight } from '../lib/util'
 import { ExerciseInfo } from './ExerciseDetail'
 import { useApp } from '../store/AppContext'
 import type { ActiveSession } from '../types'
@@ -176,7 +176,7 @@ export function Workout() {
             <Tag className="bg-primary/15 text-primary-ink">À toi de jouer</Tag>
             <h1 className="mt-2 text-4xl font-black tracking-tight">{s.name}</h1>
             <p className="mt-1 text-muted">
-              ≈ {fmtDuration(estimateSeconds(s.items.map((i) => ({ exerciseId: i.exerciseId, ...i.target }))))} · {main} exercices · échauffement et retour au calme inclus
+              ≈ {fmtDuration(estimateSeconds(s.items.map((i) => ({ exerciseId: i.exerciseId, ...i.target }))))} · {plural(main, 'exercice', 'exercices')} · échauffement et retour au calme inclus
             </p>
           </div>
           <SafetyNote />

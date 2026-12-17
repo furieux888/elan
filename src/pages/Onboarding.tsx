@@ -120,7 +120,7 @@ export function Onboarding({ edit }: { edit?: boolean }) {
               onKeyDown={(e) => e.key === 'Enter' && canNext && next()}
               placeholder="Ton prénom"
               autoComplete="given-name"
-              className="mt-6 w-full rounded-2xl border-2 border-line bg-surface px-5 py-4 text-2xl font-bold outline-none focus:border-primary"
+              className="mt-6 w-full rounded-2xl border-2 border-line bg-surface px-5 py-4 text-2xl font-bold outline-none focus:border-primary focus-visible:outline-none"
             />
           </>
         )}

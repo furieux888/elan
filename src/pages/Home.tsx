@@ -9,7 +9,7 @@ import { useDb } from '../lib/hooks'
 import { MUSCLES, WEEKDAYS, WEEKDAYS_SHORT } from '../lib/labels'
 import { progress } from '../lib/session'
 import { computeStreak, nextPlanned, plannedFor, weekSummary } from '../lib/stats'
-import { fmtDate, fmtDuration, fmtNumber, sameDay, toDisplayWeight, weekdayIndex } from '../lib/util'
+import { fmtDate, fmtDuration, fmtNumber, plural, sameDay, toDisplayWeight, weekdayIndex } from '../lib/util'
 import { useApp } from '../store/AppContext'
 import type { Muscle, WorkoutTemplate } from '../types'
 
@@ -44,7 +44,7 @@ function SessionCard({ t, label, onStart, secondary }: { t: WorkoutTemplate; lab
             <Clock className="size-4" /> ≈ {fmtDuration(estimateSeconds(t.items))}
           </span>
           <span className="inline-flex items-center gap-1">
-            <Dumbbell className="size-4" /> {main} exercices
+            <Dumbbell className="size-4" /> {plural(main, 'exercice', 'exercices')}
           </span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">

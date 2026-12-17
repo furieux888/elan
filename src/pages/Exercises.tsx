@@ -6,6 +6,7 @@ import { ExerciseRow } from '../components/workout'
 import { EXERCISES } from '../data/exercises'
 import { isAvailable } from '../lib/generator'
 import { CATEGORIES, EQUIPMENT, LEVELS, MUSCLES } from '../lib/labels'
+import { normalize } from '../lib/text'
 import { useApp } from '../store/AppContext'
 import type { Category, Equipment, Level, Muscle } from '../types'
 
@@ -27,14 +28,6 @@ function loadFilters(): Filters {
   } catch {
     return EMPTY
   }
-}
-
-export function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[’']/g, ' ')
 }
 
 function toggle<T>(list: T[], v: T): T[] {

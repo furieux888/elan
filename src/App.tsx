@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { Cardio } from './pages/Cardio'
 import { Celebration } from './pages/Celebration'
+import { IntervalRunner } from './pages/IntervalRunner'
 import { ExerciseDetail } from './pages/ExerciseDetail'
 import { Exercises } from './pages/Exercises'
 import { Home } from './pages/Home'
@@ -11,6 +13,7 @@ import { ProfilePage } from './pages/ProfilePage'
 import { Progress } from './pages/Progress'
 import { Sessions } from './pages/Sessions'
 import { TemplateDetail } from './pages/TemplateDetail'
+import { TemplateEditor } from './pages/TemplateEditor'
 import { Workout } from './pages/Workout'
 import { AppProvider, useApp } from './store/AppContext'
 
@@ -57,6 +60,14 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/cardio/intervalles"
+        element={
+          <RequireProfile>
+            <IntervalRunner />
+          </RequireProfile>
+        }
+      />
+      <Route
         path="/bravo/:id"
         element={
           <RequireProfile>
@@ -73,7 +84,10 @@ function AppRoutes() {
       >
         <Route index element={<Home />} />
         <Route path="seances" element={<Sessions />} />
+        <Route path="seances/nouvelle" element={<TemplateEditor />} />
         <Route path="seances/:id" element={<TemplateDetail />} />
+        <Route path="seances/:id/modifier" element={<TemplateEditor />} />
+        <Route path="cardio" element={<Cardio />} />
         <Route path="exercices" element={<Exercises />} />
         <Route path="exercices/:id" element={<ExerciseDetail />} />
         <Route path="progres" element={<Progress />} />
