@@ -1,6 +1,6 @@
 import { EXERCISES, getExercise, isWeighted } from '../data/exercises'
 import type { Category, Exercise, Level, Muscle, Phase, Profile, Program, TemplateItem, WorkoutTemplate } from '../types'
-import { LEVELS } from './labels'
+import { LEVELS, MUSCLES } from './labels'
 import { uid } from './util'
 
 interface LevelParams {
@@ -329,4 +329,102 @@ export function estimateSeconds(items: Pick<TemplateItem, 'exerciseId' | 'sets' 
     total += it.sets * (work + it.rest) + 10
   }
   return total
+}
+
+// ───────────── Séance ciblée : muscles choisis par l'utilisateur ─────────────
+
+/** Muscles proposés au choix, du plus « gros » au plus petit (ordre des exercices dans la séance). */
+export const TARGET_MUSCLES: Muscle[] = ['pectoraux', 'dos', 'quadriceps', 'ischios', 'fessiers', 'epaules', 'biceps', 'triceps', 'mollets', 'lombaires', 'abdos', 'cardio']
+const BIG: Muscle[] = ['pectoraux', 'dos', 'quadriceps', 'ischios', 'fessiers']
+
+/** Répartit les exercices : 2 parts pour un gros muscle, 1 pour un petit, puis on alterne. */
+export function targetSlots(muscles: Muscle[], count: number): Muscle[] {
+  const sorted = [...muscles].sort((a, b) => TARGET_MUSCLES.indexOf(a) - TARGET_MUSCLES.indexOf(b))
+  const weight = (m: Muscle) => (BIG.includes(m) ? 2 : 1)
+  const rounds: Muscle[] = []
+  for (let r = 0; r < 2; r++) for (const m of sorted) if (weight(m) > r) rounds.push(m)
+  const slots: Muscle[] = []
+  for (let i = 0; slots.length < count && rounds.length; i++) slots.push(rounds[i % rounds.length])
+  // Les gros muscles d'abord, les petits et les abdos à la fin
+  return slots.sort((a, b) => TARGET_MUSCLES.indexOf(a) - TARGET_MUSCLES.indexOf(b))
+}
+
+export function targetName(muscles: Muscle[]): string {
+  const sorted = [...muscles].sort((a, b) => TARGET_MUSCLES.indexOf(a) - TARGET_MUSCLES.indexOf(b))
+  // Quadriceps + ischios + fessiers (+ mollets) = « Jambes »
+  const legs: Muscle[] = ['quadriceps', 'ischios', 'fessiers', 'mollets']
+  const allLegs = legs.slice(0, 3).every((m) => sorted.includes(m))
+  const labels = allLegs ? ['Jambes', ...sorted.filter((m) => !legs.includes(m)).map((m) => MUSCLES[m])] : sorted.map((m) => MUSCLES[m])
+  return labels.length <= 1 ? (labels[0] ?? 'Séance ciblée') : `${labels.slice(0, -1).join(', ')} & ${labels.at(-1)}`
+}
+
+/** `stretch` : accepte un exercice d'un niveau au-dessus quand rien n'est possible au niveau actuel. */
+function pickTargeted(slot: Muscle, profile: Pick<Profile, 'level' | 'equipment' | 'goal'>, used: Set<string>, stretch = false): Exercise | undefined {
+  const userRank = rank(profile.level)
+  const cap = userRank + (stretch ? 1 : 0)
+  const ok = (e: Exercise) => rank(e.level) <= cap && e.equipment.every((q) => profile.equipment.includes(q))
+  const gym = profile.equipment.includes('machines')
+  const cats: Category[] = slot === 'cardio' ? ['cardio'] : ['force']
+  return EXERCISES.filter((e) => cats.includes(e.category) && !used.has(e.id) && ok(e) && e.muscles.includes(slot))
+    .map((e) => {
+      let score = e.muscles[0] === slot ? 10 : e.muscles[1] === slot ? 5 : 3
+      score -= Math.abs(rank(e.level) - userRank) * 2
+      if (isWeighted(e)) score += profile.goal === 'muscle' ? 3 : 1
+      if (gym && e.equipment.length > 0) score += 2
+      if (gym && userRank === 0 && e.equipment.includes('machines')) score += 1
+      if (e.mode === 'reps') score += 1
+      return { e, score }
+    })
+    .sort((a, b) => b.score - a.score || EXERCISES.indexOf(a.e) - EXERCISES.indexOf(b.e))[0]?.e
+}
+
+export interface TargetResult {
+  template: WorkoutTemplate
+  /** Muscles pour lesquels aucun exercice n'est possible avec le matériel et le niveau actuels */
+  missing: Muscle[]
+}
+
+/** Compose une séance pour les muscles choisis : échauffement, exercices ciblés, retour au calme. */
+export function buildTargetedTemplate(muscles: Muscle[], profile: Pick<Profile, 'level' | 'equipment' | 'goal'>, now = Date.now()): TargetResult {
+  const p = LEVEL_PARAMS[profile.level]
+  const count = Math.min(7, p.mainCount + (muscles.length >= 3 ? 1 : 0))
+  const used = new Set<string>()
+  const main: Exercise[] = []
+  const missing: Muscle[] = []
+  for (const slot of targetSlots(muscles, count)) {
+    const e = pickTargeted(slot, profile, used) ?? pickTargeted(slot, profile, used, true)
+    if (e) {
+      used.add(e.id)
+      main.push(e)
+    } else if (!main.some((x) => x.muscles.includes(slot)) && !missing.includes(slot)) missing.push(slot)
+  }
+  // Trop peu d'exercices possibles (souvent au poids du corps) : on complète avec du gainage
+  for (const extra of ['abdos', 'lombaires', 'abdos'] as Muscle[]) {
+    if (main.length >= 3) break
+    const e = pickTargeted(extra, profile, used)
+    if (e) {
+      used.add(e.id)
+      main.push(e)
+    }
+  }
+  const style: Style = muscles.every((m) => m === 'cardio') ? 'hiit' : muscles.includes('cardio') ? 'mixed' : 'strength'
+  const all = main.flatMap((e) => e.muscles)
+  const items: TemplateItem[] = [
+    ...phaseItems(warmupFor(all.length ? all : muscles, style), 'warmup', p.warmupTime),
+    ...main.map((e) => mainItem(e, style, p)),
+    ...phaseItems(cooldownFor([...muscles, ...all], used), 'cooldown', p.stretchTime),
+  ]
+  return {
+    template: {
+      id: uid(),
+      name: targetName(muscles),
+      description: `Séance ciblée : ${muscles.map((m) => MUSCLES[m].toLowerCase()).join(', ')}`,
+      source: 'custom',
+      muscles: [...muscles],
+      items,
+      createdAt: now,
+      updatedAt: now,
+    },
+    missing,
+  }
 }

@@ -87,6 +87,8 @@ export interface WorkoutTemplate {
   name: string
   description?: string
   source: 'program' | 'custom'
+  /** Séance ciblée composée à partir de muscles choisis (ex. dos + biceps) */
+  muscles?: Muscle[]
   items: TemplateItem[]
   createdAt: number
   updatedAt: number
