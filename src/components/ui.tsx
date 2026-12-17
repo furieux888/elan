@@ -62,7 +62,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       {...rest}
-      className={cx('inline-flex size-12 items-center justify-center rounded-full bg-surface-2 text-fg transition active:scale-95', className)}
+      className={cx('inline-flex size-12 items-center justify-center rounded-full bg-surface-2 text-fg transition active:scale-95 disabled:opacity-35 disabled:active:scale-100', className)}
     >
       {children}
     </button>
